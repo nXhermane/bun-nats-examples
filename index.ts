@@ -1,1 +1,1 @@
-console.log("Hello via Bun!");
+console.log("Welcome to bun nats examples");
