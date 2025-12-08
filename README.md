@@ -45,8 +45,15 @@ Cochez un item une fois l'exercice entièrement implémenté puis déplacez-le d
     - But : simuler échecs de traitement et observer redelivery avec acks.  
     - Commandes : `bun run js_durable_consumer.ts`, publier via `bun run js_publisher.ts`
 
-- [ ] Usecases concrets (exemples d'intégration)  
-    - Exemples : système de notifications temps réel, pipeline de tâches, KV léger, monitoring d'événements
+- [ ] Usecases concrets : Système de Traitement de Commandes E-commerce
+    - But : Implémenter un système complet de traitement de commandes avec tous les aspects de NATS.
+    - Description : Système e-commerce avec Order Service, Payment Service (queue groups), Inventory Service (request/reply), Shipping Service, et Notification Service (JetStream durable).
+    - Commandes : 
+      - `bun run examples/order-service.ts`
+      - `bun run examples/payment-worker.ts` (multiples instances)
+      - `bun run examples/inventory-service.ts`
+      - `bun run examples/notification-service.ts`
+      - `bun run examples/js-order-stream.ts`
 
 Comment utiliser la roadmap :
 - Laisser la checkbox vide tant que l'exercice est en développement ou partiellement implémenté.
@@ -62,8 +69,50 @@ Comment utiliser la roadmap :
     - worker.ts, task_producer.ts
     - server.ts, client_rpc.ts
     - js_create_stream.ts, js_publisher.ts, js_replay.ts
-    - js_consumer_push.ts, js_consumer_pull.ts, js_durable_consumer.ts -->
+    - js_consumer_push.ts, js_consumer_pull.ts, js_durable_consumer.ts
+    - order-service.ts — Service de commande principale utilisant Pub/Sub
+    - payment-worker.ts — Workers de traitement des paiements utilisant Queue Groups
+    - inventory-service.ts — Service d'inventaire avec Request/Reply
+    - notification-service.ts — Service de notification utilisant JetStream durable
+    - js-order-stream.ts — Gestion des streams JetStream pour les commandes -->
 - README.md 
+
+## Use Case Complet: Système de Traitement de Commandes E-commerce
+
+### Scénario
+Un système e-commerce complet qui traite les commandes clients à travers plusieurs services intégrés avec NATS:
+
+1. **Order Service** (`order-service.ts`) - Reçoit les nouvelles commandes et les publie sur NATS
+2. **Payment Service** (`payment-worker.ts`) - Traite les paiements en utilisant Queue Groups pour le load balancing
+3. **Inventory Service** (`inventory-service.ts`) - Gère les niveaux de stock avec Request/Reply pour validation
+4. **Notification Service** (`notification-service.ts`) - Envoie des notifications durables via JetStream
+5. **Order Stream Manager** (`js-order-stream.ts`) - Gère la persistance des commandes avec JetStream
+
+### Fonctionnalités NATS Démontrées
+
+#### 1. Core Pub/Sub
+- Les commandes sont publiées sur le sujet `orders.created`
+- Les services s'abonnent aux sujets pertinents pour traiter les événements
+
+#### 2. Queue Groups (Load Balancing)
+- Plusieurs instances de `payment-worker.ts` traitent les paiements en parallèle
+- NATS distribue automatiquement les messages entre les workers disponibles
+
+#### 3. Request/Reply (RPC)
+- Le service d'inventaire répond aux requêtes de validation de stock en temps réel
+- Utilisé avant la confirmation finale d'une commande
+
+#### 4. JetStream - Persistance
+- Toutes les commandes sont stockées de manière persistante dans un stream JetStream
+- Permet le rejeu historique et l'audit des commandes
+
+#### 5. JetStream - Durable Consumers
+- Le service de notification utilise des consommateurs durables
+- Les notifications survivent aux redémarrages du service
+
+#### 6. Acknowledgements
+- Les opérations critiques nécessitent des accusés de réception
+- Garantit le traitement "au moins une fois" des opérations importantes
 
 ## Conseils de test
 - Démarrez un nats-server local : `nats-server --js` (active JetStream)

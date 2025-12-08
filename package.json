@@ -1,12 +1,15 @@
 {
   "name": "test_nats_client",
-  "module": "index.ts",
+  "module": "src/index.ts",
   "type": "module",
   "private": true,
   "scripts": {
-     "docker:build-nats": "docker build -t test_nats_client .",
-     "docker:run-nats": "docker run -d --name nats_server_container -p 4222:4222 test_nats_client",
-     "docker:stop-nats": "docker stop nats_server_container && docker rm nats_server_container"
+    "dev": "bun run --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "docker:build-nats": "docker build -t test_nats_client .",
+    "docker:run-nats": "docker run -d --name nats_server_container -p 4222:4222 test_nats_client",
+    "docker:stop-nats": "docker stop nats_server_container && docker rm nats_server_container",
+    "docker:logs-nats": "docker logs nats_server_container"
   },
   "devDependencies": {
     "@types/bun": "latest"
@@ -15,6 +18,8 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@nats-io/transport-node": "^3.2.0"
+    "@nats-io/jetstream": "^3.2.0",
+    "@nats-io/transport-node": "^3.2.0",
+    "nanoid": "^5.1.6"
   }
 }
